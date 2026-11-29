@@ -12,20 +12,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
         with:
-          node-version: 20
+          dotnet-version: 8.0.x
 
-      - name: Install
-        run: npm install
-
-      - name: Build portable exe
-        run: npx electron-builder --win portable --publish never
+      - name: Publish single-file exe
+        run: dotnet publish WinterClient.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o out
 
       - name: Upload exe
         uses: actions/upload-artifact@v4
         with:
-          name: BurgerShop3D-exe
-          path: dist/*.exe
+          name: WinterClient-exe
+          path: out/WinterClient.exe
           if-no-files-found: error
